@@ -1,0 +1,16 @@
+{
+  "app_name": "HelpdeskKu",
+  "entity": {
+    "key": "tiket",
+    "text_field": "judul",
+    "create_fields": {
+      "pelapor": "Tester IT",
+      "kontak": "081200000000",
+      "kategori_tiket_id": "1",
+      "prioritas": "Sedang",
+      "status": "Baru",
+      "teknisi": "",
+      "deskripsi": "Deskripsi masalah uji otomatis."
+    }
+  }
+}

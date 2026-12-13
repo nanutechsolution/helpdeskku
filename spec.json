@@ -1,0 +1,345 @@
+{
+  "about": {
+    "description": "HelpdeskKu adalah aplikasi helpdesk IT internal: karyawan melaporkan gangguan (jaringan, hardware, aplikasi) sebagai tiket berprioritas, teknisi menanganinya lewat antrian terurut prioritas, dan seluruh percakapan serta perubahan status tercatat pada halaman detail tiket.",
+    "background": "Laporan gangguan yang masuk lewat chat pribadi mudah hilang, tidak berprioritas, dan tidak ada bukti siapa menanganinya sampai kapan. HelpdeskKu menyatukannya: tiket kritis selalu muncul teratas pada antrian, setiap tanggapan teknisi tercatat berutas, status bergerak jelas Baru → Proses → Selesai/Ditutup, dan laporan distribusi tiket siap untuk evaluasi layanan bulanan.",
+    "target": "Tim IT dan staf umum perusahaan, sekolah, dan instansi yang melayani permintaan bantuan internal.",
+    "features": [
+      "Antrian tiket terbuka yang selalu terurut prioritas tertinggi (Kritis → Tinggi → Sedang → Rendah).",
+      "Halaman detail tiket: deskripsi masalah, utas tanggapan dua arah, penanggung jawab teknisi, dan kendali status dalam satu layar.",
+      "Tanggapan pertama pada tiket Baru otomatis mengubah statusnya menjadi Proses agar tidak terkesan terabaikan.",
+      "Kategori tiket sesuai jenis layanan (jaringan, hardware, aplikasi, akun) dengan target hari penanganan (SLA) sebagai informasi.",
+      "Dashboard antrian: tiket terbuka, tiket kritis yang belum selesai, dan penyelesaian 7 hari terakhir.",
+      "Laporan layanan per status, per prioritas, dan tiket terbuka paling lama, siap dicetak."
+    ],
+    "workflows": [
+      [
+        "Melaporkan gangguan baru",
+        "Buka menu Tiket, klik Tambah Tiket, isi judul singkat, pelapor, kontak, kategori, prioritas, dan deskripsi jelas, lalu Simpan. Tiket berstatus Baru langsung masuk antrian."
+      ],
+      [
+        "Menangani tiket dari antrian",
+        "Buka menu Antrian Tiket, klik Tangani pada tiket teratas, baca deskripsi, lalu perbarui status/teknisi dan kirim tanggapan berisi langkah yang sudah atau akan dilakukan."
+      ],
+      [
+        "Menutup tiket selesai",
+        "Pada halaman detail, ubah status menjadi Selesai setelah pelapor terkonfirmasi terbantu (atau Ditutup bila tiket dinyatakan tidak valid)."
+      ]
+    ],
+    "limitations": "SLA per kategori dicatat sebagai target hari penanganan bersifat informatif dan belum memicu eskalasi otomatis atau notifikasi email. Antar-muka pelapor umum tanpa akun (portal publik) belum tersedia; pelaporan saat ini dilakukan operator helpdesk."
+  },
+  "app": {
+    "name": "HelpdeskKu",
+    "tagline": "Helpdesk IT: tiket berprioritas, tanggapan, dan status tertib",
+    "accent": "#1e40af",
+    "accent2": "#172e7a",
+    "roles": {
+      "admin": "Admin IT",
+      "teknisi": "Teknisi"
+    }
+  },
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin123",
+      "name": "Admin IT",
+      "role": "admin"
+    },
+    {
+      "username": "staff",
+      "password": "staff123",
+      "name": "Andi Teknisi",
+      "role": "teknisi"
+    }
+  ],
+  "menu_extra": [
+    {
+      "key": "antrian",
+      "label": "Antrian Tiket",
+      "url": "?r=custom&c=antrian"
+    }
+  ],
+  "entities": {
+    "kategori_tiket": {
+      "label": "Kategori Tiket",
+      "singular": "Kategori",
+      "table": "kategori_tiket",
+      "desc": "Jenis layanan bantuan beserta target penanganan.",
+      "search": [
+        "nama"
+      ],
+      "columns": [
+        "nama",
+        "sla_hari",
+        "keterangan"
+      ],
+      "fields": [
+        {
+          "name": "nama",
+          "label": "Nama Kategori",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "sla_hari",
+          "label": "Target Hari (SLA)",
+          "type": "number"
+        },
+        {
+          "name": "keterangan",
+          "label": "Keterangan",
+          "type": "text"
+        }
+      ]
+    },
+    "tiket": {
+      "label": "Tiket",
+      "singular": "Tiket",
+      "table": "tiket",
+      "desc": "Laporan bantuan beserta prioritas dan status penanganannya.",
+      "search": [
+        "judul",
+        "pelapor"
+      ],
+      "columns": [
+        "judul",
+        "pelapor",
+        "kategori_tiket_id",
+        "prioritas",
+        "status"
+      ],
+      "fields": [
+        {
+          "name": "judul",
+          "label": "Judul Masalah",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "pelapor",
+          "label": "Nama Pelapor",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "kontak",
+          "label": "Kontak Pelapor (WA/email)",
+          "type": "text"
+        },
+        {
+          "name": "kategori_tiket_id",
+          "label": "Kategori",
+          "type": "ref",
+          "ref": "kategori_tiket",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "prioritas",
+          "label": "Prioritas",
+          "type": "options",
+          "options": [
+            [
+              "Rendah",
+              "Rendah"
+            ],
+            [
+              "Sedang",
+              "Sedang"
+            ],
+            [
+              "Tinggi",
+              "Tinggi"
+            ],
+            [
+              "Kritis",
+              "Kritis"
+            ]
+          ],
+          "default": "Sedang",
+          "required": true
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "options",
+          "options": [
+            [
+              "Baru",
+              "Baru"
+            ],
+            [
+              "Proses",
+              "Proses"
+            ],
+            [
+              "Selesai",
+              "Selesai"
+            ],
+            [
+              "Ditutup",
+              "Ditutup"
+            ]
+          ],
+          "default": "Baru",
+          "required": true
+        },
+        {
+          "name": "teknisi",
+          "label": "Penanggung Jawab",
+          "type": "text"
+        },
+        {
+          "name": "deskripsi",
+          "label": "Deskripsi Masalah",
+          "type": "textarea",
+          "required": true
+        }
+      ]
+    },
+    "tanggapan": {
+      "label": "Tanggapan",
+      "singular": "Tanggapan",
+      "table": "tanggapan",
+      "desc": "Percakapan penanganan pada sebuah tiket.",
+      "search": [
+        "isi",
+        "penulis"
+      ],
+      "columns": [
+        "tiket_id",
+        "penulis",
+        "tanggal",
+        "isi"
+      ],
+      "fields": [
+        {
+          "name": "tiket_id",
+          "label": "Tiket",
+          "type": "ref",
+          "ref": "tiket",
+          "ref_label": "judul",
+          "required": true
+        },
+        {
+          "name": "penulis",
+          "label": "Penulis",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "isi",
+          "label": "Isi Tanggapan",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "name": "tanggal",
+          "label": "Tanggal",
+          "type": "date",
+          "required": true
+        }
+      ]
+    }
+  },
+  "seed": {
+    "kategori_tiket": [
+      {
+        "nama": "Jaringan & Internet",
+        "sla_hari": 1,
+        "keterangan": "WiFi, LAN, dan koneksi internet"
+      },
+      {
+        "nama": "Hardware",
+        "sla_hari": 3,
+        "keterangan": "Komputer, printer, dan perangkat fisik"
+      },
+      {
+        "nama": "Aplikasi & Akun",
+        "sla_hari": 2,
+        "keterangan": "Aplikasi kantor dan akses akun"
+      }
+    ],
+    "tiket": [
+      {
+        "judul": "WiFi ruang rapat mati total",
+        "pelapor": "Bagian Umum",
+        "kontak": "081240001001",
+        "kategori_tiket_id": 1,
+        "prioritas": "Kritis",
+        "status": "Baru",
+        "teknisi": "",
+        "deskripsi": "Access point di ruang rapat lantai 2 tidak menyala sejak pagi. Rapat direksi jam 10 membutuhkan internet."
+      },
+      {
+        "judul": "Printer tidak menarik kertas",
+        "pelapor": "Administrasi",
+        "kontak": "081240001002",
+        "kategori_tiket_id": 2,
+        "prioritas": "Tinggi",
+        "status": "Proses",
+        "teknisi": "Andi Teknisi",
+        "deskripsi": "Printer laser di ruang administrasi macet dan kertas robek di dalam roller."
+      },
+      {
+        "judul": "Tidak bisa login aplikasi absensi",
+        "pelapor": "HRD",
+        "kontak": "081240001003",
+        "kategori_tiket_id": 3,
+        "prioritas": "Sedang",
+        "status": "Baru",
+        "teknisi": "",
+        "deskripsi": "Beberapa karyawan gagal masuk aplikasi absensi, pesan error kata sandi salah padahal sudah benar."
+      },
+      {
+        "judul": "Laptop lambat setelah update",
+        "pelapor": "Pemasaran",
+        "kontak": "081240001004",
+        "kategori_tiket_id": 2,
+        "prioritas": "Rendah",
+        "status": "Selesai",
+        "teknisi": "Andi Teknisi",
+        "deskripsi": "Laptop terasa berat setelah pembaruan sistem kemarin sore."
+      },
+      {
+        "judul": "Reset kata sandi email direksi",
+        "pelapor": "Sekretaris Direksi",
+        "kontak": "081240001005",
+        "kategori_tiket_id": 3,
+        "prioritas": "Tinggi",
+        "status": "Proses",
+        "teknisi": "Tim IT",
+        "deskripsi": "Lupa kata sandi email direksi dan perlu akses sebelum rapat siang ini."
+      }
+    ],
+    "tanggapan": [
+      {
+        "tiket_id": 2,
+        "penulis": "Andi Teknisi",
+        "isi": "Sudah memeriksa roller printer, menemukan serpihan kertas tersangkut. Sedang membersihkan dan akan uji cetak.",
+        "tanggal": "2026-12-12"
+      },
+      {
+        "tiket_id": 4,
+        "penulis": "Andi Teknisi",
+        "isi": "Pembersihan file sementara dan penonaktifan program startup berat selesai dilakukan. Laptop kembali cepat, mohon dikonfirmasi bila masih lambat.",
+        "tanggal": "2026-12-11"
+      }
+    ]
+  },
+  "test_config": {
+    "app_name": "HelpdeskKu",
+    "entity": {
+      "key": "tiket",
+      "text_field": "judul",
+      "create_fields": {
+        "pelapor": "Tester IT",
+        "kontak": "081200000000",
+        "kategori_tiket_id": "1",
+        "prioritas": "Sedang",
+        "status": "Baru",
+        "teknisi": "",
+        "deskripsi": "Deskripsi masalah uji otomatis."
+      }
+    }
+  }
+}
